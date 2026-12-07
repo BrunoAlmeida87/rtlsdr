@@ -68,4 +68,6 @@ def configurar_logs(
 
     # Uvicorn registra cada requisição; mantemos só avisos para não poluir o log.
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
+    # "connection open"/"WebSocket accepted" a cada aba aberta: só ruído no arquivo de log.
+    logging.getLogger("uvicorn.error").setLevel(logging.WARNING)
     return arquivo

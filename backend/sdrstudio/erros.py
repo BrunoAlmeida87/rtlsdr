@@ -65,9 +65,10 @@ CATALOGO: dict[str, _Modelo] = {
         500,
     ),
     "DRIVER_NAO_ENCONTRADO": _Modelo(
-        "Biblioteca do driver (rtlsdr.dll) não encontrada.",
-        "Reinstale o SDR Studio ou execute 'python tools/baixar_driver.py' para baixar "
-        "o driver rtl-sdr-blog. Enquanto isso, o modo simulador continua disponível.",
+        "Biblioteca do driver RTL-SDR (rtlsdr.dll / librtlsdr) não encontrada.",
+        "No Windows, reinstale o SDR Studio ou execute 'python tools/baixar_driver.py' para "
+        "baixar o driver rtl-sdr-blog. No Linux, instale a librtlsdr do rtl-sdr-blog. "
+        "Enquanto isso, o modo simulador continua disponível.",
         500,
     ),
     "FREQUENCIA_INVALIDA": _Modelo(

@@ -414,7 +414,10 @@ class ServicoReceptor:
                         params = ParametrosCanal(**asdict(self.params))
                     canal = CanalReceptor(bloco.taxa, params)
                     espectro.reiniciar()
-                    self.taxa = bloco.taxa
+                    if self.taxa != bloco.taxa:
+                        # Taxa mudou (Configurações): a interface precisa da nova janela.
+                        self.taxa = bloco.taxa
+                        self._no_loop(self._transmitir_texto, self._json(self.estado_dict()))
                 canal.sintonizar(self.vfo_hz, bloco.frequencia_hz)
                 iq = bytes_para_complexo(bloco.dados)
                 quadros = espectro.processar(iq, bloco.taxa)
