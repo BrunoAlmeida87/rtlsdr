@@ -26,7 +26,7 @@ DICA_ZADIG = (
 CATALOGO: dict[str, _Modelo] = {
     "DONGLE_NAO_ENCONTRADO": _Modelo(
         "Dongle não encontrado.",
-        "Verifique o cabo USB e se o driver WinUSB foi instalado com o Zadig (Ajuda › Driver).",
+        "Verifique o cabo USB e se o driver WinUSB foi instalado com o Zadig (passo a passo em docs/driver-windows.md).",
         404,
     ),
     "DONGLE_OCUPADO": _Modelo(
@@ -51,7 +51,7 @@ CATALOGO: dict[str, _Modelo] = {
     ),
     "DRIVER_USB_INCORRETO": _Modelo(
         "O Windows está usando o driver errado para o dongle.",
-        "Instale o driver WinUSB com o Zadig, na interface 'Bulk-In, Interface (Interface 0)' (Ajuda › Driver).",
+        "Instale o driver WinUSB com o Zadig, na interface 'Bulk-In, Interface (Interface 0)' (passo a passo em docs/driver-windows.md).",
         500,
     ),
     "DONGLE_DESCONECTADO": _Modelo(

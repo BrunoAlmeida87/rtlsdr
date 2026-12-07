@@ -3,6 +3,7 @@
   import AbaConfiguracoes from './abas/configuracoes/AbaConfiguracoes.svelte';
   import AbaReceptor from './abas/receptor/AbaReceptor.svelte';
   import { definirAoPerderSessao, mensagemDeErro } from './lib/api/cliente';
+  import { avisos } from './lib/app/avisos.svelte';
   import { ABAS, FASE_ATUAL, roteador } from './lib/app/rotas.svelte';
   import { estado } from './lib/app/sistema.svelte';
   import AbaFutura from './lib/componentes/AbaFutura.svelte';
@@ -24,12 +25,34 @@
         return;
       }
       await estado.carregar();
+      mostrarAvisosPendentes();
       estado.conectarEventos();
       receptor.conectar();
       fase = 'pronto';
     } catch (e) {
       erroInicial = mensagemDeErro(e);
       fase = 'erro';
+    }
+  }
+
+  /** Avisos emitidos antes da página abrir (ex.: configuração corrompida e restaurada). */
+  function mostrarAvisosPendentes() {
+    const lista = estado.sistema?.avisos ?? [];
+    let visto = 0;
+    try {
+      visto = Number(sessionStorage.getItem('sdrstudio.avisoVisto') ?? 0);
+    } catch {
+      /* ignore */
+    }
+    const limite = Math.max(visto, Date.now() / 1000 - 600);
+    for (const a of lista) {
+      if ((a.nivel === 'aviso' || a.nivel === 'erro') && (a.instante ?? 0) > limite) avisos.mostrar(a);
+    }
+    const ultimo = Math.max(visto, ...lista.map((a) => a.instante ?? 0));
+    try {
+      sessionStorage.setItem('sdrstudio.avisoVisto', String(ultimo));
+    } catch {
+      /* ignore */
     }
   }
 

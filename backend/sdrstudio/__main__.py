@@ -22,10 +22,21 @@ from .logs import configurar_logs
 log = logging.getLogger("sdrstudio")
 
 
+class _Formatador(argparse.HelpFormatter):
+    def add_usage(self, usage, actions, groups, prefix=None):  # type: ignore[no-untyped-def,unused-ignore]
+        super().add_usage(usage, actions, groups, prefix or "uso: ")
+
+
 def _argumentos(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        prog="sdrstudio", description=f"{NOME_APP} — central de rádio para RTL-SDR"
+        prog="sdrstudio",
+        description=f"{NOME_APP} — central de rádio para RTL-SDR",
+        add_help=False,
+        formatter_class=_Formatador,
     )
+    p._positionals.title = "argumentos"
+    p._optionals.title = "opções"
+    p.add_argument("-h", "--ajuda", "--help", action="help", help="mostra esta ajuda e sai")
     p.add_argument(
         "--simulador", action="store_true", help="usa o dongle simulado (não precisa de hardware)"
     )
@@ -35,7 +46,12 @@ def _argumentos(argv: list[str] | None) -> argparse.Namespace:
     )
     p.add_argument("--sem-navegador", action="store_true", help="não abre o navegador ao iniciar")
     p.add_argument("--depurar", action="store_true", help="logs detalhados")
-    p.add_argument("--versao", action="version", version=f"{NOME_APP} {__version__}")
+    p.add_argument(
+        "--versao",
+        action="version",
+        version=f"{NOME_APP} {__version__}",
+        help="mostra a versão e sai",
+    )
     return p.parse_args(argv)
 
 

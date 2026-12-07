@@ -1,0 +1,2 @@
+# Usa a mesma configuração do backend também para tools/.
+extend = "backend/pyproject.toml"

@@ -38,5 +38,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     stdout: process.env.E2E_LOG_SERVIDOR ? 'pipe' : 'ignore',
+    stderr: process.env.E2E_LOG_SERVIDOR ? 'pipe' : 'ignore',
   },
 });
