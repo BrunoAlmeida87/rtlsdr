@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "sdrstudio"
 version = "0.1.0"
 description = "SDR Studio — central de rádio para o RTL-SDR Blog V4"
-readme = "../README.md"
+readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.12"
 dependencies = [

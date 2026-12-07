@@ -9,6 +9,8 @@ O SDR Studio roda no computador (Windows 10/11 64 bits) como um servidor local e
 abre no navegador em `http://localhost:8740`. Dá para usar também pelo celular, na mesma rede
 Wi-Fi, com senha.
 
+![Aba Receptor com o simulador: espectro, cascata e RDS](docs/imagens/receptor.png)
+
 > **Somente recepção de sinais abertos** (aviação, marítimo, meteorologia, radioamador,
 > broadcast, sensores). Não implementar decodificação de comunicações privadas (telefonia,
 > pagers, rádio de segurança pública, sinais criptografados), em respeito à legislação
