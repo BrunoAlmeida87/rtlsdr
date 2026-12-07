@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Driver baixado (rtl-sdr-blog) — não versionado
+backend/driver/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Dados locais de desenvolvimento
+dados-dev/
+
+# Empacotamento
+build/
+dist/
+
+# Sistema
+.DS_Store
+Thumbs.db
