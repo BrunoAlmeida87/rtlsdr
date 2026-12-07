@@ -90,7 +90,9 @@ def _pasta_documentos_windows() -> Path | None:
 
         buf = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
         # CSIDL_PERSONAL = 5 (Meus documentos), SHGFP_TYPE_CURRENT = 0
-        if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0:  # type: ignore[attr-defined]
+        # windll só existe no Windows: o ignore vale no Linux e sobra no Windows.
+        shell32 = ctypes.windll.shell32  # type: ignore[attr-defined,unused-ignore]
+        if shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0:
             return Path(buf.value)
     except Exception:
         return None

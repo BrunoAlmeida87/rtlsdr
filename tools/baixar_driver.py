@@ -139,7 +139,7 @@ def extrair(zip_bytes: bytes, destino: Path, pasta_zip: str = "x64/") -> list[st
 
 def instalar(versao: Versao, destino: Path, zip_bytes: bytes | None = None) -> list[str]:
     if zip_bytes is None:
-        print(f"Baixando {versao.url} …")
+        print(f"Baixando {versao.url} ...")
         zip_bytes = baixar(versao.url)
     resumo = hashlib.sha256(zip_bytes).hexdigest()
     if resumo != versao.sha256:
