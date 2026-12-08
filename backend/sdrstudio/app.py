@@ -18,10 +18,14 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
+from .abas.avioes.rotas import rotas as rotas_avioes
 from .abas.configuracoes.rotas import rotas as rotas_configuracoes
+from .abas.navios.rotas import rotas as rotas_navios
 from .abas.receptor.rotas import rotas as rotas_receptor
+from .abas.sensores.rotas import rotas as rotas_sensores
 from .api.sistema import rotas as rotas_sistema
 from .contexto import Contexto
+from .decodificadores.rotas import rotas as rotas_decodificadores
 from .erros import ErroSDR
 from .seguranca import NOME_COOKIE, eh_local, host_permitido
 
@@ -119,6 +123,8 @@ def criar_app(ctx: Contexto) -> FastAPI:
         loop = asyncio.get_running_loop()
         ctx.eventos.vincular_loop(loop)
         ctx.receptor.vincular_loop(loop)
+        for servico in ctx.servicos_abas:
+            servico.vincular_loop(loop)
         yield
 
     app = FastAPI(
@@ -148,6 +154,10 @@ def criar_app(ctx: Contexto) -> FastAPI:
     app.include_router(rotas_sistema)
     app.include_router(rotas_configuracoes)
     app.include_router(rotas_receptor)
+    app.include_router(rotas_decodificadores)
+    app.include_router(rotas_avioes)
+    app.include_router(rotas_navios)
+    app.include_router(rotas_sensores)
 
     pasta = ctx.pasta_web if ctx.pasta_web is not None else localizar_pasta_web()
 

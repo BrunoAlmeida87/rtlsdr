@@ -63,6 +63,29 @@ jobs:
           python tools/baixar_driver.py --versao v1.3.6 --destino $pasta
           python tools/verificar_driver.py $pasta
 
+  decodificadores-windows:
+    name: AIS-catcher e rtl_433 reais contra o simulador (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Instalar o backend
+        run: python -m pip install -e "backend[dev]"
+      - name: Baixar os decodificadores oficiais (confere SHA-256 e x64)
+        shell: pwsh
+        run: python tools/baixar_decodificadores.py --destino (Join-Path $env:RUNNER_TEMP 'decodificadores')
+      - name: Decodificar navios e sensores do simulador
+        shell: pwsh
+        working-directory: backend
+        run: |
+          $env:SDRSTUDIO_DECODIFICADORES = Join-Path $env:RUNNER_TEMP 'decodificadores'
+          python -m pytest -q -rs tests/test_decodificadores.py -k reais
+
   interface:
     name: Interface e ponta a ponta
     runs-on: ubuntu-latest
