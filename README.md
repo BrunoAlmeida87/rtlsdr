@@ -86,6 +86,10 @@ Até a fase 6 o programa roda a partir do código-fonte, como descrito abaixo.
   cabeçalho mostra quais estão ligadas). Com um dongle só, uma aba por vez; com dois ou mais,
   cada aba pode usar o seu.
 
+![Aba Aviões com o simulador: mapa (sem os blocos do OpenStreetMap, que vêm da internet), alcance, detalhes e tabela](docs/imagens/avioes.png)
+
+![Aba Sensores com o simulador e o rtl_433: termômetros, TPMS e gráficos](docs/imagens/sensores.png)
+
 ## Instalar e rodar (a partir do código-fonte)
 
 ### Windows 10/11 (64 bits)
@@ -169,6 +173,9 @@ cache e logs em `%LOCALAPPDATA%\SDR Studio`, gravações em `Documentos\SDR Stud
    lancha e uma estação costeira. Veja os detalhes e o **Registro**.
 6. **Sensores** → **Receber sensores**. Em até ~30 s aparecem dois termômetros **Nexus-TH**
    e quatro sensores de pneu **Citroen** (TPMS). Clique num deles: gráficos, apelido, ocultar.
+   Com o tempo podem surgir outros, como “Truck”, “Renault” ou “FHT”, com valores sem sentido:
+   é o rtl_433 reconhecendo o mesmo sinal como outro modelo, o que também acontece com sinais
+   reais. Use **Ocultar** neles.
 7. Com uma aba ligada, vá para outra: o cabeçalho mostra a etiqueta da aba que continua
    recebendo. Ajustes (unidades, rastros, fonte pela rede, frequências, MQTT) ficam em
    **Ajustes** dentro de cada aba.

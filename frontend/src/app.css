@@ -172,10 +172,14 @@ select.campo:focus-visible {
   color: #fff;
   font-weight: 600;
 }
-.botao.ativo {
+.botao.ativo,
+.botao.ativo:hover:not(:disabled) {
   background: var(--destaque);
   border-color: var(--destaque);
   color: var(--destaque-texto);
+}
+.botao.ativo:hover:not(:disabled) {
+  background: var(--destaque-forte);
 }
 .botao.pequeno {
   min-height: 26px;
