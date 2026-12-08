@@ -12,6 +12,7 @@ import numpy as np
 from ..config.modelos import FREQ_MAX_HZ, FREQ_MIN_HZ
 from ..erros import ErroSDR
 from ..sim.cena import GeradorCena
+from ..sim.cenario import Referencia, cenario_completo
 from ..sim.emissores import Emissor
 from .driver import (
     GANHOS_R828D_DECIMOS,
@@ -32,10 +33,14 @@ class DriverSimulador(Driver):
     tipo = "simulador"
 
     def __init__(
-        self, ruido_dbfs: float = -35.0, emissores: Callable[[], list[Emissor]] | None = None
+        self,
+        ruido_dbfs: float = -35.0,
+        emissores: Callable[[], list[Emissor]] | None = None,
+        referencia: Referencia | None = None,
     ) -> None:
         self.ruido_dbfs = ruido_dbfs
         self._fabrica_emissores = emissores
+        self._referencia = referencia
 
     def listar(self) -> list[InfoDispositivo]:
         return [
@@ -50,7 +55,10 @@ class DriverSimulador(Driver):
         ]
 
     def abrir(self, info: InfoDispositivo) -> DispositivoAberto:
-        emissores = self._fabrica_emissores() if self._fabrica_emissores else None
+        if self._fabrica_emissores is not None:
+            emissores = self._fabrica_emissores()
+        else:
+            emissores = cenario_completo(self._referencia)
         return DispositivoSimulado(info, GeradorCena(emissores, self.ruido_dbfs))
 
 

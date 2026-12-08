@@ -17,7 +17,8 @@ from ...seguranca import gerar_hash_senha
 rotas = APIRouter()
 
 # Partes da configuração que não podem ser alteradas pelo PATCH genérico.
-CHAVES_PROTEGIDAS = {"versao", "acesso_remoto"}
+# "decodificadores" define o que é executado: só pela rota própria, no computador.
+CHAVES_PROTEGIDAS = {"versao", "acesso_remoto", "decodificadores"}
 
 
 # ------------------------------------------------------------------------ dispositivos
@@ -63,8 +64,12 @@ async def alterar_config(mudancas: dict[str, Any], ctx: Contexto = Depends(conte
     if proibidas:
         raise ErroSDR(
             "CONFIG_INVALIDA",
-            detalhe=f"use a tela de acesso remoto para '{', '.join(sorted(proibidas))}'",
+            detalhe=f"use a tela própria para '{', '.join(sorted(proibidas))}'",
         )
+    sensores = mudancas.get("sensores")
+    if isinstance(sensores, dict) and not sensores.get("mqtt_senha"):
+        # A interface nunca recebe a senha do MQTT; vazio = manter a atual.
+        sensores.pop("mqtt_senha", None)
     for id_dongle, valores in (mudancas.get("dongles") or {}).items():
         taxa = (valores or {}).get("taxa_amostragem")
         if taxa is not None and taxa not in TAXAS_AMOSTRAGEM:

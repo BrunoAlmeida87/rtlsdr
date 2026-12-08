@@ -1,4 +1,4 @@
-"""Banco SQLite do programa (memórias de canais; nas próximas fases, históricos)."""
+"""Banco SQLite do programa: memórias do receptor e históricos de aviões, navios e sensores."""
 
 from __future__ import annotations
 
@@ -25,6 +25,90 @@ MIGRACOES: list[str] = [
         criado_em TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE INDEX memorias_frequencia ON memorias(frequencia_hz);
+    """,
+    # Fase 2: históricos de aviões, navios e sensores.
+    """
+    CREATE TABLE avioes_vistos (
+        icao TEXT NOT NULL,
+        dia TEXT NOT NULL,
+        primeiro REAL NOT NULL,
+        ultimo REAL NOT NULL,
+        indicativo TEXT,
+        categoria TEXT,
+        squawk TEXT,
+        pais TEXT,
+        altitude_max_ft INTEGER,
+        distancia_max_km REAL,
+        mensagens INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (icao, dia)
+    );
+    CREATE INDEX avioes_vistos_ultimo ON avioes_vistos(ultimo);
+    CREATE TABLE avioes_posicoes (
+        icao TEXT NOT NULL,
+        instante REAL NOT NULL,
+        lat REAL NOT NULL,
+        lon REAL NOT NULL,
+        altitude_ft INTEGER,
+        velocidade_kt REAL,
+        rumo REAL
+    );
+    CREATE INDEX avioes_posicoes_icao ON avioes_posicoes(icao, instante);
+    CREATE INDEX avioes_posicoes_instante ON avioes_posicoes(instante);
+    CREATE TABLE avioes_alcance (
+        setor INTEGER PRIMARY KEY,
+        distancia_km REAL NOT NULL,
+        icao TEXT,
+        instante REAL NOT NULL
+    );
+    CREATE TABLE navios (
+        mmsi INTEGER PRIMARY KEY,
+        primeiro REAL NOT NULL,
+        ultimo REAL NOT NULL,
+        nome TEXT,
+        indicativo TEXT,
+        imo INTEGER,
+        tipo INTEGER,
+        classe TEXT,
+        destino TEXT,
+        comprimento_m INTEGER,
+        boca_m INTEGER,
+        calado_m REAL,
+        mensagens INTEGER NOT NULL DEFAULT 0,
+        lat REAL,
+        lon REAL,
+        distancia_max_km REAL
+    );
+    CREATE INDEX navios_ultimo ON navios(ultimo);
+    CREATE TABLE navios_posicoes (
+        mmsi INTEGER NOT NULL,
+        instante REAL NOT NULL,
+        lat REAL NOT NULL,
+        lon REAL NOT NULL,
+        velocidade_kn REAL,
+        rumo REAL
+    );
+    CREATE INDEX navios_posicoes_mmsi ON navios_posicoes(mmsi, instante);
+    CREATE INDEX navios_posicoes_instante ON navios_posicoes(instante);
+    CREATE TABLE sensores (
+        id TEXT PRIMARY KEY,
+        modelo TEXT NOT NULL,
+        identificador TEXT,
+        canal TEXT,
+        tipo TEXT,
+        apelido TEXT NOT NULL DEFAULT '',
+        primeiro REAL NOT NULL,
+        ultimo REAL NOT NULL,
+        leituras INTEGER NOT NULL DEFAULT 0,
+        ultimo_dado TEXT,
+        oculto INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE sensores_leituras (
+        sensor TEXT NOT NULL,
+        instante REAL NOT NULL,
+        dados TEXT NOT NULL
+    );
+    CREATE INDEX sensores_leituras_sensor ON sensores_leituras(sensor, instante);
+    CREATE INDEX sensores_leituras_instante ON sensores_leituras(instante);
     """,
 ]
 
@@ -69,6 +153,17 @@ class Banco:
         with self._trava:
             cur = self._con.execute(sql, tuple(parametros))
             return int(cur.lastrowid or cur.rowcount)
+
+    def executar_muitos(self, sql: str, linhas: Iterable[Iterable[Any]]) -> None:
+        """Várias execuções numa transação só (bem mais rápido que uma por vez)."""
+        with self._trava:
+            self._con.execute("BEGIN")
+            try:
+                self._con.executemany(sql, [tuple(linha) for linha in linhas])
+                self._con.execute("COMMIT")
+            except Exception:
+                self._con.execute("ROLLBACK")
+                raise
 
     def fechar(self) -> None:
         with self._trava:

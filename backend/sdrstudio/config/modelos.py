@@ -112,6 +112,67 @@ class ConfigReceptor(_Base):
     db_max: float = Field(default=-25.0, ge=-150.0, le=20.0)
 
 
+class ConfigDecodificador(_Base):
+    """Só pode ser alterada no próprio computador (define o que é executado)."""
+
+    caminho: str = Field(default="", max_length=500)
+    argumentos_extras: str = Field(default="", max_length=500)
+
+
+class ConfigMapa(_Base):
+    url_blocos: str = Field(
+        default="https://tile.openstreetmap.org/{z}/{x}/{y}.png", max_length=300
+    )
+    atribuicao: str = Field(
+        default='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        max_length=300,
+    )
+
+
+HOST_RE = r"^[A-Za-z0-9.\-:\[\]]{0,255}$"
+
+
+class ConfigAvioes(_Base):
+    dispositivo: str = "auto"
+    fonte: Literal["dongle", "rede"] = "dongle"
+    rede_host: str = Field(default="127.0.0.1", max_length=255, pattern=HOST_RE)
+    rede_porta: int = Field(default=30005, ge=1, le=65535)
+    rede_formato: Literal["beast", "avr", "sbs"] = "beast"
+    saida_avr: bool = False
+    saida_sbs: bool = False
+    saida_beast: bool = False
+    porta_avr: int = Field(default=30002, ge=1024, le=65535)
+    porta_sbs: int = Field(default=30003, ge=1024, le=65535)
+    porta_beast: int = Field(default=30005, ge=1024, le=65535)
+    rastro_minutos: int = Field(default=15, ge=1, le=180)
+    historico_dias: int = Field(default=7, ge=1, le=365)
+    unidades: Literal["aviacao", "metrico"] = "aviacao"
+
+
+class ConfigNavios(_Base):
+    dispositivo: str = "auto"
+    rastro_minutos: int = Field(default=120, ge=5, le=1440)
+    historico_dias: int = Field(default=30, ge=1, le=365)
+    unidades: Literal["nautico", "metrico"] = "nautico"
+
+
+class ConfigSensores(_Base):
+    dispositivo: str = "auto"
+    frequencias_mhz: list[float] = Field(
+        default_factory=lambda: [433.92], min_length=1, max_length=4
+    )
+    salto_segundos: int = Field(default=60, ge=10, le=3600)
+    taxa_amostragem: Literal[250_000, 1_024_000] = 250_000
+    historico_dias: int = Field(default=30, ge=1, le=365)
+    esquecer_apos_horas: int = Field(default=24, ge=1, le=720)
+    mqtt_ativo: bool = False
+    mqtt_host: str = Field(default="", max_length=255, pattern=HOST_RE)
+    mqtt_porta: int = Field(default=1883, ge=1, le=65535)
+    mqtt_usuario: str = Field(default="", max_length=100, pattern=r"^[^,\s]*$")
+    mqtt_senha: str = Field(default="", max_length=200, pattern=r"^[^,\s]*$")
+    mqtt_topico: str = Field(default="sdrstudio", max_length=100, pattern=r"^[A-Za-z0-9_\-/]+$")
+
+
 class Configuracao(_Base):
     versao: int = VERSAO_CONFIG
     dispositivo_padrao: str = "auto"
@@ -122,6 +183,14 @@ class Configuracao(_Base):
     servidor: ConfigServidor = Field(default_factory=ConfigServidor)
     simulador: ConfigSimulador = Field(default_factory=ConfigSimulador)
     receptor: ConfigReceptor = Field(default_factory=ConfigReceptor)
+    mapa: ConfigMapa = Field(default_factory=ConfigMapa)
+    avioes: ConfigAvioes = Field(default_factory=ConfigAvioes)
+    navios: ConfigNavios = Field(default_factory=ConfigNavios)
+    sensores: ConfigSensores = Field(default_factory=ConfigSensores)
+    decodificadores: dict[str, ConfigDecodificador] = Field(default_factory=dict)
+
+    def decodificador(self, id_programa: str) -> ConfigDecodificador:
+        return self.decodificadores.get(id_programa) or ConfigDecodificador()
 
     def dongle(self, id_dispositivo: str) -> ConfigDongle:
         """Configuração de um dongle (valores padrão se ainda não houver)."""
@@ -132,4 +201,6 @@ class Configuracao(_Base):
         dados = self.model_dump()
         dados["acesso_remoto"].pop("senha_hash", None)
         dados["acesso_remoto"]["senha_definida"] = self.acesso_remoto.senha_hash is not None
+        dados["sensores"]["mqtt_senha_definida"] = bool(self.sensores.mqtt_senha)
+        dados["sensores"]["mqtt_senha"] = ""
         return dados

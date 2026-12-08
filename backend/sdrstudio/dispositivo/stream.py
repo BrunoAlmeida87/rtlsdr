@@ -63,6 +63,11 @@ class Assinatura:
                 return self._fila.popleft()
             return None
 
+    def limpar(self) -> None:
+        """Descarta os blocos ainda não lidos (ex.: a sintonia acabou de mudar)."""
+        with self._cond:
+            self._fila.clear()
+
     def encerrar(self, motivo: str | None = None) -> None:
         with self._cond:
             self._encerrada = True

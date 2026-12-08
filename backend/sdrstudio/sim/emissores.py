@@ -23,6 +23,8 @@ class Emissor:
     largura_hz: float = 10_000.0
     intermitente: tuple[float, float] | None = None  # (segundos ligado, segundos desligado)
     _t: float = field(default=0.0, init=False, repr=False)
+    # Taxa mínima em que o sinal precisa ser gerado (ex.: pulsos de 0,5 µs do ADS-B).
+    taxa_minima: float = field(default=0.0, init=False, repr=False)
 
     def ligado(self, n: int, taxa: float) -> bool:
         """Avança o relógio interno; diz se o emissor está transmitindo neste bloco."""

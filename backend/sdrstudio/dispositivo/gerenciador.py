@@ -62,6 +62,9 @@ class Concessao:
         self.ao_erro = ao_erro
         self.ao_reconectar = ao_reconectar
         self.ativa = True
+        # Taxa pedida pela função (ex.: 2 MS/s para ADS-B). Mudanças da taxa em
+        # Configurações não a alteram; sem ela, vale a taxa configurada no dongle.
+        self.taxa_fixa: int | None = None
 
     @property
     def parametros(self) -> ParametrosSintonia:
@@ -267,6 +270,7 @@ class GerenciadorDispositivos:
             concessao = Concessao(
                 self, slot.info.id, consumidor, nome, prioridade, ao_revogar, ao_erro, ao_reconectar
             )
+            concessao.taxa_fixa = int(taxa) if taxa else None
             slot.concessao = concessao
             slot.fechar_em = None
             self._iniciar_fluxo(slot)
@@ -361,6 +365,8 @@ class GerenciadorDispositivos:
             slot = self._slot_da_concessao(concessao)
             assert slot.params is not None
             novo = slot.params.com(**mudancas)
+            if "taxa_amostragem" in mudancas:
+                concessao.taxa_fixa = int(mudancas["taxa_amostragem"])  # type: ignore[call-overload,unused-ignore]
             if slot.aberto is None:  # desconectado: aplica quando reconectar
                 slot.params = novo
                 return novo
@@ -401,8 +407,9 @@ class GerenciadorDispositivos:
                 if slot.aberto is None or slot.params is None:
                     continue
                 cfg = config.dongle(slot.info.id)
+                fixa = slot.concessao.taxa_fixa if slot.concessao else None
                 novo = slot.params.com(
-                    taxa_amostragem=cfg.taxa_amostragem,
+                    taxa_amostragem=fixa or cfg.taxa_amostragem,
                     ganho_db=None if cfg.ganho_auto else cfg.ganho_db,
                     ppm=cfg.ppm,
                     rtl_agc=cfg.rtl_agc,

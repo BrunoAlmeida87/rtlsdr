@@ -44,10 +44,6 @@ class GeradorCena:
         # Pequeno nível DC, como em dongles reais.
         x = x + np.complex64(0.002 + 0.0015j)
 
-        fator = 1
-        while taxa / (fator * 2) >= 250_000 and fator < 16:
-            fator *= 2
-        taxa_baixa = taxa / fator
         meia_banda = taxa / 2.0
         ativos: set[int] = set()
         for e in self.emissores:
@@ -56,6 +52,12 @@ class GeradorCena:
                 continue
             chave = id(e)
             ativos.add(chave)
+            # Gera cada emissor na menor taxa que ainda comporta o sinal dele e interpola.
+            minima = max(250_000.0, e.taxa_minima)
+            fator = 1
+            while taxa / (fator * 2) >= minima and fator < 16:
+                fator *= 2
+            taxa_baixa = taxa / fator
             estado = self._estados.get(chave)
             if (
                 estado is None

@@ -131,6 +131,62 @@ CATALOGO: dict[str, _Modelo] = {
         "Abra o SDR Studio pelo endereço mostrado no ícone da bandeja.",
         403,
     ),
+    "DECODIFICADOR_NAO_ENCONTRADO": _Modelo(
+        "{programa} não foi encontrado.",
+        "Instale em Configurações › Decodificadores (no Windows o SDR Studio baixa e confere "
+        "o arquivo oficial) ou informe onde está o executável.",
+        424,
+    ),
+    "DECODIFICADOR_FALHOU": _Modelo(
+        "{programa} parou de funcionar: {detalhe}",
+        "Veja o registro do decodificador nesta aba. Se o problema continuar, reinstale o "
+        "programa em Configurações › Decodificadores.",
+        500,
+    ),
+    "DECODIFICADOR_EM_USO": _Modelo(
+        "Não foi possível substituir {programa}: os arquivos estão em uso.",
+        "Pare a aba que usa o {programa} e tente de novo.",
+        409,
+    ),
+    "DOWNLOAD_FALHOU": _Modelo(
+        "Não foi possível baixar {programa} ({detalhe}).",
+        "Confira a conexão com a internet e tente de novo. Também dá para baixar manualmente "
+        "em {url}, extrair numa pasta e informar o caminho em Configurações › Decodificadores.",
+        502,
+    ),
+    "DOWNLOAD_HASH": _Modelo(
+        "O arquivo baixado de {programa} não confere com o esperado (SHA-256).",
+        "O download pode ter sido corrompido ou alterado e não foi instalado. Tente de novo "
+        "mais tarde; se persistir, avise o projeto.",
+        502,
+    ),
+    "INSTALACAO_NAO_SUPORTADA": _Modelo(
+        "O download automático de {programa} só existe para Windows 64 bits.",
+        "Instale {programa} pelo gerenciador de pacotes ou compile a partir do código-fonte, "
+        "e informe o caminho do executável em Configurações › Decodificadores.",
+        400,
+    ),
+    "CONFIRMACAO_NECESSARIA": _Modelo(
+        "É preciso confirmar o download.",
+        "Leia o que será baixado e confirme na janela de confirmação.",
+        400,
+    ),
+    "CONEXAO_REDE_FALHOU": _Modelo(
+        "Não foi possível conectar a {endereco} ({detalhe}).",
+        "Confira o endereço e a porta, e se o dump1090/readsb está rodando com a saída de rede "
+        "ligada (Beast 30005, AVR 30002 ou SBS 30003).",
+        502,
+    ),
+    "PORTA_EM_USO": _Modelo(
+        "A porta {porta} já está em uso.",
+        "Feche o programa que usa essa porta (outro dump1090, por exemplo) ou escolha outra.",
+        409,
+    ),
+    "SEM_LOCALIZACAO": _Modelo(
+        "A localização da estação não foi definida.",
+        "Informe latitude e longitude em Configurações › Estação para ver distâncias e o alcance.",
+        400,
+    ),
     "CONFIG_INVALIDA": _Modelo(
         "Configuração inválida: {detalhe}.",
         "Corrija o valor indicado.",
