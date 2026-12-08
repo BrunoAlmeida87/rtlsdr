@@ -7,6 +7,8 @@
   import Alternar from '../../lib/componentes/Alternar.svelte';
   import AcessoRemoto from './AcessoRemoto.svelte';
   import CartaoDongle from './CartaoDongle.svelte';
+  import Decodificadores from './Decodificadores.svelte';
+  import MapaConfig from './MapaConfig.svelte';
 
   let lista = $state<ListaDispositivos | null>(null);
   let carregando = $state(false);
@@ -149,6 +151,8 @@
   <nav class="indice" aria-label="Seções">
     <a href="#/configuracoes" onclick={(e) => { e.preventDefault(); document.getElementById('cfg-dongles')?.scrollIntoView({ behavior: 'smooth' }); }}>Dongles</a>
     <a href="#/configuracoes" onclick={(e) => { e.preventDefault(); document.getElementById('cfg-local')?.scrollIntoView({ behavior: 'smooth' }); }}>Localização</a>
+    <a href="#/configuracoes" onclick={(e) => { e.preventDefault(); document.getElementById('cfg-decodificadores')?.scrollIntoView({ behavior: 'smooth' }); }}>Decodificadores</a>
+    <a href="#/configuracoes" onclick={(e) => { e.preventDefault(); document.getElementById('cfg-mapa')?.scrollIntoView({ behavior: 'smooth' }); }}>Mapa</a>
     <a href="#/configuracoes" onclick={(e) => { e.preventDefault(); document.getElementById('cfg-aparencia')?.scrollIntoView({ behavior: 'smooth' }); }}>Aparência</a>
     <a href="#/configuracoes" onclick={(e) => { e.preventDefault(); document.getElementById('cfg-rede')?.scrollIntoView({ behavior: 'smooth' }); }}>Acesso pela rede</a>
     <a href="#/configuracoes" onclick={(e) => { e.preventDefault(); document.getElementById('cfg-sobre')?.scrollIntoView({ behavior: 'smooth' }); }}>Sobre</a>
@@ -232,6 +236,16 @@
         <button class="botao primario" type="submit">Salvar localização</button>
       </div>
     </form>
+  </section>
+
+  <section id="cfg-decodificadores" class="bloco">
+    <h2>Decodificadores externos</h2>
+    <Decodificadores />
+  </section>
+
+  <section id="cfg-mapa" class="bloco">
+    <h2>Mapa</h2>
+    <div class="cartao"><MapaConfig /></div>
   </section>
 
   <section id="cfg-aparencia" class="bloco">

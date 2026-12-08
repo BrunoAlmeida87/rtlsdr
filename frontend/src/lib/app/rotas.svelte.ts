@@ -39,7 +39,7 @@ export const ABAS: DefinicaoAba[] = [
 ];
 
 /** Fase de desenvolvimento já entregue. */
-export const FASE_ATUAL = 1;
+export const FASE_ATUAL = 2;
 
 function lerHash(): string {
   const id = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];

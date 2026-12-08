@@ -20,8 +20,8 @@ Wi-Fi, com senha.
 
 | Fase | Conteúdo | Situação |
 | --- | --- | --- |
-| 1 | Estrutura, gerenciador de dongles, simulador, abas **Receptor** e **Configurações** | ✅ pronta para teste |
-| 2 | Aviões (ADS-B), Navios (AIS), Sensores 433/315 MHz | a fazer |
+| 1 | Estrutura, gerenciador de dongles, simulador, abas **Receptor** e **Configurações** | ✅ aprovada |
+| 2 | **Aviões** (ADS-B), **Navios** (AIS), **Sensores** 433/315 MHz, assistente de decodificadores | ✅ pronta para teste |
 | 3 | Satélites (Meteor-M), Radiossondas, APRS, HF digital | a fazer |
 | 4 | Scanner, Analisador, Gravação | a fazer |
 | 5 | Modo navegador (PWA + WebUSB, sem instalar) | a fazer |
@@ -29,7 +29,7 @@ Wi-Fi, com senha.
 
 Até a fase 6 o programa roda a partir do código-fonte, como descrito abaixo.
 
-## O que já funciona (fase 1)
+## O que já funciona (fases 1 e 2)
 
 **Receptor**
 - Espectro e cascata (waterfall) com zoom, deslocamento, escala de dB automática ou manual,
@@ -45,7 +45,31 @@ Até a fase 6 o programa roda a partir do código-fonte, como descrito abaixo.
   satélites) e **memórias** com grupos e favoritos.
 - O rádio continua tocando quando você troca de aba.
 
+**Aviões (ADS-B, 1090 MHz)**
+- Decodificador próprio de Mode S/ADS-B (não precisa instalar nada): posição, altitude,
+  velocidade, rumo, razão de subida, squawk, indicativo, categoria e país de registro.
+- Mapa com ícones girados pelo rumo e coloridos pela altitude, rastros, rótulos, anéis de
+  distância e o contorno do **alcance da antena**; alertas de emergência (7500/7600/7700).
+- Tabela ordenável com busca, painel de detalhes, **histórico** (quem passou, com a trajetória
+  gravada) e **estatísticas** (diagrama polar de alcance, aviões por hora e por dia).
+- Também recebe de outro receptor pela rede (dump1090/readsb: Beast, AVR ou SBS) e repassa as
+  mensagens nos mesmos formatos (portas 30005/30002/30003) para outros programas.
+
+**Navios (AIS, 161,975 e 162,025 MHz)** — com o AIS-catcher
+- Mapa com ícone por tipo de embarcação, estações costeiras e auxílios à navegação, rastros.
+- Tabela, detalhes (nome, indicativo, IMO, tipo, situação, destino, dimensões, calado),
+  histórico com o trajeto gravado e o registro do AIS-catcher para diagnóstico.
+
+**Sensores (433/315 MHz)** — com o rtl_433
+- Cartões com as leituras (temperatura, umidade, pressão, vento, chuva, bateria…), seção
+  própria para sensores de pneu (**TPMS**), gráficos de 1 h a 30 dias, apelido, ocultar e
+  remover sensores, várias frequências alternadas e envio por **MQTT** (Home Assistant etc.).
+
 **Configurações**
+- **Decodificadores externos**: mostra o que está instalado e a versão; no Windows baixa o
+  pacote oficial (com confirmação, mostrando endereço, tamanho, SHA-256 e licença) e confere o
+  arquivo; aceita o caminho de um executável que você já tenha.
+- **Mapa**: servidor de blocos (OpenStreetMap por padrão, ou um seu, inclusive local).
 - Lista de dongles (vários ao mesmo tempo, identificados pelo número de série), apelido,
   ganho manual/automático, correção PPM, taxa de amostragem, AGC do RTL2832U, **bias-tee**
   (com aviso antes de ligar), teste de comunicação e dongle padrão.
@@ -56,7 +80,11 @@ Até a fase 6 o programa roda a partir do código-fonte, como descrito abaixo.
 - Só um programa por vez usa cada dongle; se outra aba pedir o mesmo dongle, o SDR Studio
   pergunta antes de transferir. Se o dongle for desconectado, ele tenta reconectar sozinho.
 - **Simulador**: um dongle de mentira que gera estações FM (com estéreo e RDS), AM, NFM, SSB
-  e CW. Serve para testar tudo sem hardware.
+  e CW, aviões ADS-B em 1090 MHz, navios AIS em 162 MHz e sensores em 433,92 MHz (termômetros
+  e TPMS). Serve para testar tudo sem hardware.
+- Aviões, Navios e Sensores continuam recebendo em segundo plano quando você troca de aba (o
+  cabeçalho mostra quais estão ligadas). Com um dongle só, uma aba por vez; com dois ou mais,
+  cada aba pode usar o seu.
 
 ## Instalar e rodar (a partir do código-fonte)
 
@@ -118,6 +146,48 @@ python -m sdrstudio [--simulador] [--porta 8740] [--dados PASTA] [--sem-navegado
 Onde ficam os dados no Windows: configuração em `%APPDATA%\SDR Studio`, banco de dados,
 cache e logs em `%LOCALAPPDATA%\SDR Studio`, gravações em `Documentos\SDR Studio`.
 
+## Como testar a fase 2
+
+### Sem dongle (simulador)
+
+1. Rode `.\tools\dev.ps1` (Windows) ou `tools/dev.sh` (Linux) e abra `http://localhost:8740`.
+2. Em **Configurações → Localização da estação**, informe sua posição (ou use São Paulo:
+   `-23,5505` / `-46,6333`) e salve. Ela é usada para distâncias e o alcance.
+3. **Aviões** → **Receber aviões**. Em poucos segundos aparecem ~14 aviões simulados
+   (indicativos SIM…, TST…, SDR…) se movendo no mapa, um deles em **emergência 7700** (faixa
+   vermelha no topo). Clique num avião (no mapa ou na tabela) para ver os detalhes; veja
+   **Estatísticas** (o diagrama de alcance se forma) e **Histórico** (clique num avião para ver
+   a trajetória gravada).
+4. **Configurações → Decodificadores externos**: no Windows, clique em **Baixar e instalar**
+   no AIS-catcher e no rtl_433. A caixa de confirmação mostra de onde vem o arquivo, o tamanho,
+   o SHA-256 e a licença; a barra mostra o download e o estado muda para **Pronto**.
+   (No Linux, instale pelos pacotes da distribuição ou informe o caminho em “Usar outro
+   executável…”.)
+5. **Navios** → **Receber navios** (confirme a transferência do dongle, já que o simulador é
+   um dongle só). Aparecem 8 estações simuladas em volta da sua localização (ou de Santos, se
+   ela não estiver definida): cargueiro, navio-tanque, passageiros, pesca, rebocador, veleiro,
+   lancha e uma estação costeira. Veja os detalhes e o **Registro**.
+6. **Sensores** → **Receber sensores**. Em até ~30 s aparecem dois termômetros **Nexus-TH**
+   e quatro sensores de pneu **Citroen** (TPMS). Clique num deles: gráficos, apelido, ocultar.
+7. Com uma aba ligada, vá para outra: o cabeçalho mostra a etiqueta da aba que continua
+   recebendo. Ajustes (unidades, rastros, fonte pela rede, frequências, MQTT) ficam em
+   **Ajustes** dentro de cada aba.
+
+### Com o RTL-SDR Blog V4
+
+1. **Aviões**: antena para 1090 MHz (a antena telescópica do kit com cada elemento com cerca de
+   6,9 cm já funciona), ganho alto (40 dB ou mais) e, se possível, perto de uma janela. Perto de
+   rotas aéreas aparecem aviões em minutos; o alcance típico com antena simples é de 50 a 150 km.
+2. **Navios**: só faz sentido perto do mar, de rios navegáveis ou lagos com embarcações; antena
+   vertical para VHF marítimo (≈46 cm por elemento) no alto.
+3. **Sensores**: quase sempre há algo em 433,92 MHz (termômetros de vizinhos, estações
+   meteorológicas, sensores de pneu de carros passando). Use **Ocultar** para os que não são seus.
+4. Se o AIS-catcher não abrir no Windows com a mensagem sobre o **Visual C++ Redistributable**,
+   instale-o pelo endereço oficial da Microsoft mostrado na tela
+   (<https://aka.ms/vc14/vc_redist.x64.exe>) e clique em “Verificar de novo”.
+5. Para usar o SDR Studio como fonte de outro programa (ex.: Virtual Radar Server), ligue as
+   saídas Beast/AVR/SBS em **Aviões → Ajustes**.
+
 ## Como testar a fase 1
 
 ### Sem dongle (simulador)
@@ -165,10 +235,14 @@ tools/dev.sh --testes        # Linux/macOS
 ```
 
 Rodam: testes do backend (pytest: DSP, demodulação com sinais sintéticos, RDS, gerenciador de
-dongles, configuração, segurança, API e o script do driver), verificação de estilo (ruff) e
-tipos (mypy), testes da interface (Vitest) e testes de ponta a ponta no Chromium com o
-simulador (Playwright). A integração contínua (GitHub Actions) roda tudo isso no Linux e no
-Windows e ainda baixa o driver rtl-sdr-blog e confere que a DLL carrega no Windows x64.
+dongles, configuração, segurança, API, script do driver, decodificador Mode S/ADS-B com os
+vetores de teste publicados, rastreador de aviões, sinais AIS e 433 MHz do simulador, servidor
+rtl_tcp interno, processos externos, instalador de decodificadores), verificação de estilo
+(ruff) e tipos (mypy), testes da interface (Vitest) e testes de ponta a ponta no Chromium com o
+simulador (Playwright, com um decodificador falso no lugar do AIS-catcher e do rtl_433).
+A integração contínua (GitHub Actions) roda tudo isso no Linux e no Windows, baixa o driver
+rtl-sdr-blog e confere que a DLL carrega no Windows x64, e baixa o **AIS-catcher e o rtl_433
+oficiais** e confere que eles decodificam os navios e sensores do simulador no Windows x64.
 
 ## Problemas comuns
 
@@ -180,6 +254,11 @@ Windows e ainda baixa o driver rtl-sdr-blog e confere que a DLL carrega no Windo
 | **O dongle está sendo usado por outro programa** | Feche SDR#, SDR++, dump1090, rtl_tcp etc. |
 | **Não foi possível abrir a porta 8740** | Já existe um SDR Studio aberto? Ou rode com `--porta 8750`. |
 | Sem som no navegador | Clique em “Ativar áudio” (o navegador exige um clique) e confira o volume. |
+| **AIS-catcher / rtl_433 não está instalado** | Configurações → Decodificadores externos → Baixar e instalar (Windows) ou informe o caminho. |
+| **… falta uma DLL no Windows — Visual C++ Redistributable** | Instale o runtime da Microsoft: <https://aka.ms/vc14/vc_redist.x64.exe>. |
+| Nenhum avião aparece | Antena para 1090 MHz, ganho alto, perto da janela; confira em Configurações se o dongle certo está em uso. |
+| Mapa cinza: “Sem acesso aos blocos do mapa” | Os mapas usam a internet (OpenStreetMap). Confira a conexão ou configure outro servidor em Configurações → Mapa. |
+| Etiqueta “Dongle em uso” ao ligar uma aba | Com um dongle só, uma aba recebe por vez: confirme a transferência ou use um segundo dongle. |
 
 Diagnóstico do driver: `python tools/verificar_driver.py` mostra se a DLL carrega e lista os
 dongles. O registro do programa fica em **Configurações → Sobre → Ver registro**.
@@ -192,21 +271,24 @@ backend/            servidor Python (FastAPI) — DSP, dongles, decodificadores,
     dispositivo/    driver rtl-sdr, simulador, gerenciador (posse exclusiva dos dongles)
     dsp/            filtros, FFT, demoduladores (WFM+RDS, NFM, AM, SSB, CW), AGC, squelch
     sim/            gerador de sinais do simulador
-    abas/           uma pasta por aba (receptor, configuracoes, …)
+    abas/           uma pasta por aba (receptor, avioes, navios, sensores, configuracoes)
+    decodificadores/ catálogo, localizador, instalador, processos externos, rtl_tcp interno
     api/            sistema, sessão e eventos
   tests/            testes automatizados (pytest)
 frontend/           interface (Svelte 5 + TypeScript + Vite)
   src/abas/         telas de cada aba
-  src/lib/          áudio, espectro/cascata, protocolo, estado
+  src/lib/          áudio, espectro/cascata, mapa, gráficos, protocolo, estado
   tests/e2e/        testes de ponta a ponta (Playwright)
-tools/              scripts: desenvolvimento, download e diagnóstico do driver
+tools/              scripts: desenvolvimento, download do driver e dos decodificadores
 docs/               documentação
 ```
 
-Mais detalhes em [docs/arquitetura.md](docs/arquitetura.md) e, sobre os programas externos das
-próximas fases, em [docs/decodificadores.md](docs/decodificadores.md).
+Mais detalhes em [docs/arquitetura.md](docs/arquitetura.md) e, sobre os programas externos
+(versões, endereços, SHA-256 e licenças), em [docs/decodificadores.md](docs/decodificadores.md).
 
 ## Licença
 
 GPL-3.0-or-later (veja [LICENSE](LICENSE)). O driver rtl-sdr-blog e os decodificadores externos
-têm licenças próprias e são baixados das fontes oficiais.
+(AIS-catcher: GPL-3.0; rtl_433: GPL-2.0) têm licenças próprias e são baixados das fontes
+oficiais, nunca distribuídos junto. Mapas © colaboradores do OpenStreetMap; biblioteca de mapas
+Leaflet (BSD-2-Clause).

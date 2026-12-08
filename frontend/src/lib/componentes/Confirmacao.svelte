@@ -25,5 +25,7 @@
   }
   .dica {
     margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 </style>

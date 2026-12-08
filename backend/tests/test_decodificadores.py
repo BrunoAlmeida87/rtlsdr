@@ -21,8 +21,9 @@ import pytest
 from sdrstudio.config import ArmazemConfig
 from sdrstudio.contexto import Contexto
 from sdrstudio.decodificadores import instalador
+from sdrstudio.decodificadores import localizador as modulo_localizador
 from sdrstudio.decodificadores.catalogo import PROGRAMAS, PacoteWindows, Programa
-from sdrstudio.decodificadores.localizador import Localizador
+from sdrstudio.decodificadores.localizador import Localizador, motivo_saida_windows
 from sdrstudio.decodificadores.processo import ProcessoGerenciado
 from sdrstudio.decodificadores.rtl_tcp import ServidorRtlTcp, numero_tuner
 from sdrstudio.dispositivo.gerenciador import GerenciadorDispositivos
@@ -151,6 +152,53 @@ def test_processo_programa_inexistente(tmp_path: Path) -> None:
     p.iniciar([str(tmp_path / "nao-existe")])
     assert esperar(lambda: p.estado == "falhou")
     assert p.mensagem and "Não foi possível iniciar" in p.mensagem
+
+
+def test_motivo_de_saida_do_windows() -> None:
+    # O Windows devolve 0xC0000135 quando falta uma DLL (ex.: Visual C++ Redistributable).
+    for codigo in (0xC0000135, -1073741515):
+        texto = motivo_saida_windows(codigo, "AIS-catcher")
+        assert texto and "Visual C++ Redistributable" in texto
+        assert "https://aka.ms/vc14/vc_redist.x64.exe" in texto
+    assert "outra arquitetura" in (motivo_saida_windows(0xC000007B, "rtl_433") or "")
+    for comum in (None, 0, 1, 3, 255, -11):
+        assert motivo_saida_windows(comum, "x") is None
+
+
+def test_processo_sem_dll_falha_sem_reiniciar(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # No Linux não dá para gerar 0xC0000135; o código 9 faz o papel dele aqui.
+    monkeypatch.setattr(
+        "sdrstudio.decodificadores.processo.motivo_saida_windows",
+        lambda codigo, nome: "falta DLL" if codigo == 9 else None,
+    )
+    script = tmp_path / "sem_dll.py"
+    script.write_text("import sys\nsys.exit(9)\n")
+    p = ProcessoGerenciado("semdll", esperas=(0.05,))
+    p.iniciar([sys.executable, str(script)])
+    assert esperar(lambda: p.estado == "falhou", 10)
+    assert p.reinicios == 0
+    assert p.mensagem == "falta DLL"
+    p.parar()
+
+
+def test_localizador_explica_dll_faltando(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        modulo_localizador,
+        "motivo_saida_windows",
+        lambda codigo, nome: f"{nome} sem DLL" if codigo == 9 else None,
+    )
+    pasta = tmp_path / "ais"
+    pasta.mkdir()
+    exe = pasta / "AIS-catcher"
+    exe.write_text(f"#!{sys.executable}\nimport sys\nsys.exit(9)\n")
+    exe.chmod(0o755)
+    if sys.platform == "win32":
+        pytest.skip("o teste usa um script com shebang")
+    situacao = Localizador(None).localizar(PROGRAMAS["ais-catcher"], str(pasta))
+    assert situacao.encontrado is False
+    assert situacao.erro == "AIS-catcher sem DLL"
 
 
 # ------------------------------------------------------------------ instalador

@@ -39,6 +39,20 @@ def sistema(request: Request, ctx: Contexto = Depends(contexto)) -> dict:
     }
 
 
+@rotas.get("/api/abas")
+def abas(ctx: Contexto = Depends(contexto)) -> dict:
+    """Situação das abas que trabalham em segundo plano (para o cabeçalho da interface)."""
+    saida: dict[str, dict] = {}
+    for servico in ctx.servicos_abas:
+        e = servico.estado_dict()
+        saida[servico.consumidor] = {
+            "estado": e["estado"],
+            "mensagem": e["mensagem"],
+            "dispositivo": e["dispositivo"],
+        }
+    return {"abas": saida}
+
+
 @rotas.get("/api/logs")
 def logs(n: int = 200) -> dict:
     return {"linhas": memoria_log.ultimas(max(1, min(n, 500)))}

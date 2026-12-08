@@ -115,6 +115,20 @@ def test_avioes_api_e_websocket(contexto_sim: Contexto, cliente: TestClient) -> 
     )
 
 
+def test_situacao_das_abas(cliente: TestClient) -> None:
+    r = cliente.get("/api/abas")
+    assert r.status_code == 200
+    abas = r.json()["abas"]
+    assert set(abas) == {"avioes", "navios", "sensores"}
+    assert all(a["estado"] == "parado" for a in abas.values())
+    cliente.post("/api/avioes/iniciar", json={})
+    try:
+        assert cliente.get("/api/abas").json()["abas"]["avioes"]["estado"] == "rodando"
+        assert cliente.get("/api/abas").json()["abas"]["avioes"]["dispositivo"]["id"] == "sim:0"
+    finally:
+        cliente.post("/api/avioes/parar")
+
+
 def test_avioes_pela_rede_sem_servidor(contexto_sim: Contexto, cliente: TestClient) -> None:
     cliente.patch(
         "/api/config",

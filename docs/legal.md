@@ -33,6 +33,21 @@ espectro; e a Lei 9.296/96 trata a interceptação de comunicações telefônica
 autorização judicial como crime. **Não divulgue nem use o conteúdo de comunicações que não
 sejam destinadas ao público.**
 
+## Aviões, navios e sensores (fase 2)
+
+ADS-B e AIS são transmitidos abertamente para a segurança da navegação, e os sensores de
+433/315 MHz (termômetros, estações meteorológicas, TPMS) transmitem sem criptografia em faixas de
+uso livre. Receber esses sinais é o que fazem os sites públicos de rastreamento de aviões e
+navios. Mesmo assim:
+
+- os dados de sensores de vizinhos e os identificadores de pneus (TPMS) de carros que passam são
+  de outras pessoas: use **Ocultar/Remover** e não publique nem use esses dados para acompanhar
+  alguém;
+- o SDR Studio guarda o histórico só no seu computador (SQLite), pelo número de dias que você
+  escolher, e só repassa os dados para fora se você ligar as saídas de Aviões ou o MQTT;
+- o SDR Studio não identifica pessoas: mostra só o que o próprio sinal traz (endereço ICAO,
+  indicativo de voo, MMSI, nome da embarcação, id do sensor).
+
 ## Equipamento
 
 - O dongle só recebe; não há transmissão, então não é necessária licença de estação para usá-lo.

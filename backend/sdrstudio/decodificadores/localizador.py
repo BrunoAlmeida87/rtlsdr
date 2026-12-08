@@ -123,6 +123,9 @@ class Localizador:
         except OSError as e:
             # Ex.: arquivo de outra arquitetura, DLL faltando no Windows, sem permissão.
             return None, f"Não foi possível executar {exe.name}: {e.strerror or e}"
+        motivo = motivo_saida_windows(saida.returncode, programa.nome)
+        if motivo:
+            return None, motivo
         texto = (saida.stdout + saida.stderr).decode("utf-8", errors="replace")
         achado = re.search(programa.padrao_versao, texto)
         versao = achado.group(1) if achado else None
@@ -131,6 +134,33 @@ class Localizador:
         with self._trava:
             self._versoes[chave] = versao
         return versao, None
+
+
+# Códigos de saída do Windows quando o programa nem chega a abrir.
+STATUS_DLL_NOT_FOUND = 0xC0000135
+STATUS_INVALID_IMAGE_FORMAT = 0xC000007B
+# Endereço permanente da Microsoft para o Visual C++ Redistributable x64 mais recente
+# (conferido em dezembro de 2026 na página "Latest supported Visual C++ Redistributable").
+LINK_VC_REDIST = "https://aka.ms/vc14/vc_redist.x64.exe"
+
+
+def motivo_saida_windows(codigo: int | None, nome: str) -> str | None:
+    """Explica em português os códigos de "não consegui nem abrir" do Windows."""
+    if codigo is None:
+        return None
+    c = codigo & 0xFFFFFFFF
+    if c == STATUS_DLL_NOT_FOUND:
+        return (
+            f"O {nome} não abriu porque falta uma DLL no Windows — em geral o Microsoft Visual "
+            f"C++ Redistributable (x64). Instale-o pelo endereço oficial {LINK_VC_REDIST} e "
+            "clique em “Verificar de novo” em Configurações › Decodificadores."
+        )
+    if c == STATUS_INVALID_IMAGE_FORMAT:
+        return (
+            f"O {nome} não abriu: uma das DLLs dele é de outra arquitetura (32 bits). "
+            "Reinstale pelo assistente em Configurações › Decodificadores."
+        )
+    return None
 
 
 def _resolver(caminho: Path, programa: Programa) -> Path | None:

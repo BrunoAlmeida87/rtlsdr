@@ -22,6 +22,17 @@
   --espectro-linha: #7dd3fc;
   --espectro-preench: rgba(56, 189, 248, 0.18);
   --sombra: 0 10px 30px rgba(0, 0, 0, 0.45);
+  /* Cores categóricas dos gráficos e mapas (ordem fixa, validadas para daltonismo). */
+  --serie-1: #338ced;
+  --serie-2: #e76624;
+  --serie-3: #00a888;
+  --serie-4: #d28e05;
+  --serie-5: #e24d8b;
+  --serie-6: #0aac23;
+  --serie-7: #9887ef;
+  --serie-8: #eb6263;
+  --serie-neutra: #8a96a3;
+  --grafico-grade: rgba(255, 255, 255, 0.08);
   color-scheme: dark;
 }
 
@@ -48,6 +59,16 @@
   --espectro-linha: #7dd3fc;
   --espectro-preench: rgba(56, 189, 248, 0.18);
   --sombra: 0 10px 30px rgba(15, 23, 42, 0.18);
+  --serie-1: #257de0;
+  --serie-2: #f47230;
+  --serie-3: #00b894;
+  --serie-4: #f2a600;
+  --serie-5: #ee7fac;
+  --serie-6: #008a17;
+  --serie-7: #6a4ce2;
+  --serie-8: #ec4647;
+  --serie-neutra: #7b8794;
+  --grafico-grade: rgba(15, 23, 42, 0.08);
   color-scheme: light;
 }
 

@@ -1,8 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import AbaAvioes from './abas/avioes/AbaAvioes.svelte';
   import AbaConfiguracoes from './abas/configuracoes/AbaConfiguracoes.svelte';
+  import AbaNavios from './abas/navios/AbaNavios.svelte';
+  import AbaSensores from './abas/sensores/AbaSensores.svelte';
   import AbaReceptor from './abas/receptor/AbaReceptor.svelte';
   import { definirAoPerderSessao, mensagemDeErro } from './lib/api/cliente';
+  import { abasAtivas } from './lib/app/abas-ativas.svelte';
   import { avisos } from './lib/app/avisos.svelte';
   import { ABAS, FASE_ATUAL, roteador } from './lib/app/rotas.svelte';
   import { estado } from './lib/app/sistema.svelte';
@@ -27,6 +31,7 @@
       await estado.carregar();
       mostrarAvisosPendentes();
       estado.conectarEventos();
+      void abasAtivas.carregar();
       receptor.conectar();
       fase = 'pronto';
     } catch (e) {
@@ -108,6 +113,11 @@
             📻 {formatarFrequencia(receptor.estado.vfo_hz)} · {receptor.estado.modo}
           </a>
         {/if}
+        {#each ABAS.filter((a) => abasAtivas.ligada(a.id) && a.id !== roteador.atual) as aba (aba.id)}
+          <a class="etiqueta ok tocando" href={`#/${aba.id}`} title={`${aba.nome} recebendo em segundo plano`}>
+            {aba.icone} {aba.nome}
+          </a>
+        {/each}
         {#if estado.sistema?.simulador}
           <span class="etiqueta aviso" title="Sinais gerados por software, sem dongle">Simulador</span>
         {/if}
@@ -131,6 +141,12 @@
     <main class="conteudo">
       {#if abaAtual.id === 'receptor'}
         <AbaReceptor />
+      {:else if abaAtual.id === 'avioes'}
+        <AbaAvioes />
+      {:else if abaAtual.id === 'navios'}
+        <AbaNavios />
+      {:else if abaAtual.id === 'sensores'}
+        <AbaSensores />
       {:else if abaAtual.id === 'configuracoes'}
         <AbaConfiguracoes />
       {:else}

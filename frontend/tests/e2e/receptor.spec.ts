@@ -108,8 +108,8 @@ test('configurações mostram o simulador e trocam o tema', async ({ page }) => 
 });
 
 test('abas das próximas fases avisam quando ficam prontas', async ({ page }) => {
-  await page.goto('/#/avioes');
-  await expect(page.locator('section.futura')).toContainText('Chega na fase 2');
+  await page.goto('/#/scanner');
+  await expect(page.locator('section.futura')).toContainText('Chega na fase 4');
   await page.goto('/#/satelites');
   await expect(page.locator('section.futura')).toContainText('só funciona no programa instalado');
 });

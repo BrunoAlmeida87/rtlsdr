@@ -23,7 +23,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import IO, Any
 
-from .localizador import CRIAR_SEM_JANELA
+from .localizador import CRIAR_SEM_JANELA, motivo_saida_windows
 
 log = logging.getLogger(__name__)
 
@@ -168,6 +168,12 @@ class ProcessoGerenciado:
             while self._quedas and agora - self._quedas[0] > JANELA_QUEDAS_S:
                 self._quedas.popleft()
             self.anotar(f"{self.nome} terminou (código {codigo}).")
+            sem_abrir = motivo_saida_windows(codigo, self.nome)
+            if sem_abrir:
+                # Falta de DLL não se resolve reiniciando.
+                self.anotar(sem_abrir)
+                self._mudar("falhou", sem_abrir)
+                return
             if len(self._quedas) >= MAX_QUEDAS:
                 ultimas = [r["texto"] for r in self.registro(8) if r["fonte"] != "sdrstudio"]
                 detalhe = f" Últimas mensagens: {' | '.join(ultimas[-3:])}" if ultimas else ""
